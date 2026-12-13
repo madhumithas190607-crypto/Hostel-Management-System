@@ -40,6 +40,11 @@ public class HostelController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/health")
+public ResponseEntity<String> healthCheck() {
+    return ResponseEntity.ok("Hostel Backend is running!");
+      }
+
     @PostMapping("/hostels")
     public ResponseEntity<Hostel> addHostel(@RequestBody Hostel hostel) {
         return ResponseEntity.status(HttpStatus.CREATED)
