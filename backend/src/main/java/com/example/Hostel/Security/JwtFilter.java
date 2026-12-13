@@ -1,3 +1,4 @@
+
 package com.example.Hostel.Security;
 
 import java.io.IOException;
@@ -23,27 +24,37 @@ public class JwtFilter extends OncePerRequestFilter {
         this.userDetailsService = userDetailsService;
     }
 
+    // Do not process CORS preflight requests as JWT requests
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain chain)
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return "OPTIONS".equalsIgnoreCase(request.getMethod());
+    }
+
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain chain)
             throws ServletException, IOException {
 
         String header = request.getHeader("Authorization");
 
         if (header != null && header.startsWith("Bearer ")) {
             try {
-                String username = jwtUtil.extractUsername(header.substring(7));
-                UserDetails user = userDetailsService.loadUserByUsername(username);
+                String username =
+                    jwtUtil.extractUsername(header.substring(7));
+
+                UserDetails user =
+                    userDetailsService.loadUserByUsername(username);
 
                 UsernamePasswordAuthenticationToken auth =
-                        new UsernamePasswordAuthenticationToken(
-                                user, null, user.getAuthorities());
+                    new UsernamePasswordAuthenticationToken(
+                        user, null, user.getAuthorities());
 
                 SecurityContextHolder.getContext().setAuthentication(auth);
 
             } catch (Exception e) {
-                // Invalid or expired token
+                SecurityContextHolder.clearContext();
             }
         }
 
