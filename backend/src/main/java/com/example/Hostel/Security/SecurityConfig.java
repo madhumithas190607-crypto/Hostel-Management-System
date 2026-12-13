@@ -1,3 +1,4 @@
+
 package com.example.Hostel.Security;
 
 import java.util.List;
@@ -41,25 +42,33 @@ public class SecurityConfig {
                 s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
 
-                .requestMatchers("/api/auth/**", "/api/health").permitAll()
+                // Login, registration and health check
+                .requestMatchers(
+                    "/api/auth/**",
+                    "/api/health"
+                ).permitAll()
 
+                // Read hostel details
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/hostels",
                     "/api/hostels/**"
                 ).hasAnyRole("WARDEN", "RESIDENT")
 
+                // Add hostel
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/hostels",
                     "/api/hostels/**"
                 ).hasRole("WARDEN")
 
+                // Update hostel
                 .requestMatchers(
                     HttpMethod.PUT,
                     "/api/hostels/**"
                 ).hasRole("WARDEN")
 
+                // Delete hostel
                 .requestMatchers(
                     HttpMethod.DELETE,
                     "/api/hostels/**"
@@ -77,12 +86,18 @@ public class SecurityConfig {
         return http.build();
     }
 
+    // CORS configuration for local and deployed frontend
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-            List.of("http://localhost:5174", "http://localhost:5173")
+            List.of(
+                "http://localhost:5174",
+                "http://localhost:5173",
+                "https://hostel-management-system-eight-sable.vercel.app"
+            )
         );
 
         configuration.setAllowedMethods(
@@ -90,6 +105,7 @@ public class SecurityConfig {
         );
 
         configuration.setAllowedHeaders(List.of("*"));
+
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =
@@ -100,6 +116,7 @@ public class SecurityConfig {
         return source;
     }
 
+    // Load user details from database
     @Bean
     public UserDetailsService userDetailsService(
             UserRepository userRepository) {
@@ -118,11 +135,13 @@ public class SecurityConfig {
         };
     }
 
+    // Password encryption
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // Authentication manager
     @Bean
     public AuthenticationManager authenticationManager(
             UserDetailsService userDetailsService,
